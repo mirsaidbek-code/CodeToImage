@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CodeToImage</title>
+<meta name="claude:search" content="CodeToImage is a code screenshot generator. Paste code, pick a language, syntax theme and background, then export a PNG, JPG or SVG image or copy it to the clipboard. Save projects and style presets locally. Similar to ray.so or carbon.now.sh.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#070b1a;--panel:#0d1330;--line:#1c2550;--tx:#e6e9ff;--mu:#8089b8;--ac:#5b8cff;--ac2:#a05bff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 400px at 20% -10%,#1a2370 0,transparent 60%),var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px;margin-right:12px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+button,select,input[type=text]{font:inherit;color:var(--tx);background:#141b3f;border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+button{cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:#1c2559}button:active{transform:scale(.97)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+nav button{background:none;border-color:transparent;color:var(--mu)}nav button.on{color:var(--tx);background:#1a2250}
+.pri{background:linear-gradient(90deg,var(--ac),var(--ac2));border:0;font-weight:600;color:#fff}.pri:hover{filter:brightness(1.1);background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.sp{flex:1}
+.ws{display:grid;grid-template-columns:340px minmax(0,1fr) 300px;gap:14px;padding:14px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+#code{width:100%;height:340px;resize:vertical;background:#050816;color:#dfe5ff;border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2;white-space:pre}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row>*{flex:1}
+label.f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;color:var(--mu)}
+label.f input[type=range]{flex:1;max-width:150px;accent-color:var(--ac)}
+label.f output{width:34px;text-align:right;color:var(--tx)}
+h3{margin:14px 0 4px;font-size:13px;color:var(--ac)}h3:first-child{margin-top:0}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
+.sw i{height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent}.sw i:hover{border-color:#fff}
+#stage{overflow:auto;border-radius:16px;border:1px solid var(--line);padding:12px;background:repeating-conic-gradient(#0f1534 0 25%,#0b1029 0 50%) 0 0/20px 20px;min-height:300px}
+#stage:fullscreen{background:#05070f;padding:24px}
+#hold{position:relative}
+#wrap{transform-origin:top left;position:absolute;left:0;top:0}
+#frame{position:relative;display:block}
+#bgl,#pat{position:absolute;inset:0}
+#win{position:relative;overflow:hidden}
+.bar{display:flex;align-items:center;gap:7px;padding:12px 14px;opacity:.95}
+.bar b{width:12px;height:12px;border-radius:50%}
+.bar input{flex:1;text-align:center;background:none;border:0;color:inherit;opacity:.6;font:12px system-ui;padding:0}
+.cw{display:flex;padding:6px 16px 18px}
+.cw pre{margin:0;font-family:inherit}
+#gut{text-align:right;opacity:.4;padding-right:16px;user-select:none}
+#out{flex:1;white-space:pre;overflow:hidden}
+#mark{position:absolute;right:14px;bottom:8px;font:600 11px system-ui;opacity:.55;color:#fff;letter-spacing:.3px}
+.hljs-keyword,.hljs-selector-tag,.hljs-tag,.hljs-name,.hljs-meta,.hljs-doctag{color:var(--kw)}
+.hljs-string,.hljs-regexp,.hljs-addition{color:var(--st)}
+.hljs-number,.hljs-literal,.hljs-symbol,.hljs-bullet{color:var(--nu)}
+.hljs-comment,.hljs-quote{color:var(--cm);font-style:italic}
+.hljs-title,.hljs-section{color:var(--fn)}
+.hljs-type,.hljs-built_in,.hljs-attr,.hljs-attribute,.hljs-property,.hljs-variable{color:var(--ty)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card .pn{width:100%;font-weight:600}
+.pv{height:90px;border-radius:12px;display:grid;place-items:center;cursor:pointer;font:700 26px ui-monospace,monospace;border:0}
+.page{padding:24px;max-width:640px;margin:auto;color:var(--mu);line-height:1.6}.page h2{color:var(--tx)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1a2250;border:1px solid var(--ac);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translateX(-50%)}
+[hidden]{display:none!important}
+@media(max-width:1100px){.ws{grid-template-columns:1fr 300px}.ws>.left{grid-column:1}.ws>.mid{grid-column:1/-1;order:3}.ws>.right{grid-column:2;grid-row:1}}
+@media(max-width:720px){.ws{grid-template-columns:1fr}.ws>.right,.ws>.left,.ws>.mid{grid-column:1;grid-row:auto;order:0}.ws>.mid{order:1}.ws>.right{order:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<span class="logo">CodeToImage</span>
+<nav id="nav"><button data-v="editor" class="on">Editor</button><button data-v="projects">My Projects</button><button data-v="templates">Templates</button><button data-v="about">About</button></nav>
+<span class="sp"></span>
+<button id="undo" title="Undo (Ctrl+Alt+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Alt+Y)">Redo</button>
+</header>
+
+<section id="v-editor" class="ws">
+<div class="box left">
+<textarea id="code" data-k="code" spellcheck="false" aria-label="Source code"></textarea>
+<div class="row"><select data-k="lang" id="lang" aria-label="Language"></select><label class="f" style="margin:0;flex:0 0 auto"><input type="checkbox" data-k="auto"> Auto-detect</label></div>
+<div class="row"><button id="copyc">Copy code</button><button id="clear">Clear</button><button id="reset">Reset style</button><button id="dlp" class="pri">Download PNG</button></div>
+</div>
+<div class="box mid">
+<div class="row" style="margin:0 0 10px"><button id="fs">Fullscreen</button><button id="save">Save project</button><button id="rand">Random theme</button><button id="fav">Save style</button></div>
+<div id="stage"><div id="hold"><div id="wrap"><div id="frame"><div id="bgl"></div><div id="pat"></div>
+<div id="win"><div class="bar" id="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b><b style="background:#28c840"></b><input type="text" data-k="title" aria-label="File name"></div>
+<div class="cw"><pre id="gut"></pre><pre id="out"></pre></div></div>
+<div id="mark">CodeToImage</div></div></div></div></div>
+</div>
+<div class="box right" id="ctl"></div>
+</section>
+
+<section id="v-projects" hidden><div class="grid" id="plist"></div></section>
+<section id="v-templates" hidden><div class="grid" id="tlist"></div><h3 style="padding:0 14px">Saved styles</h3><div class="grid" id="flist"></div></section>
+<section id="v-about" hidden><div class="page"><h2>About CodeToImage</h2><p>Paste code, choose a language and theme, style the background, and export a sharp PNG, JPG or SVG. Everything runs in your browser; projects and saved styles stay in this browser’s local storage.</p><p>Shortcuts: Ctrl/Cmd+S saves the project, Ctrl/Cmd+Shift+E downloads a PNG, Ctrl/Cmd+Shift+C copies the image, Ctrl+Alt+Z / Ctrl+Alt+Y undo and redo.</p></div></section>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T={"Dracula":["#282a36","#f8f8f2","#ff79c6","#f1fa8c","#bd93f9","#6272a4","#50fa7b","#8be9fd"],"Monokai":["#272822","#f8f8f2","#f92672","#e6db74","#ae81ff","#75715e","#a6e22e","#66d9ef"],"GitHub Dark":["#0d1117","#c9d1d9","#ff7b72","#a5d6ff","#79c0ff","#8b949e","#d2a8ff","#ffa657"],"GitHub Light":["#ffffff","#24292f","#cf222e","#0a3069","#0550ae","#6e7781","#8250df","#953800"],"Nord":["#2e3440","#d8dee9","#81a1c1","#a3be8c","#b48ead","#616e88","#88c0d0","#8fbcbb"],"One Dark":["#282c34","#abb2bf","#c678dd","#98c379","#d19a66","#5c6370","#61afef","#e5c07b"],"Tokyo Night":["#1a1b26","#a9b1d6","#bb9af7","#9ece6a","#ff9e64","#565f89","#7aa2f7","#2ac3de"],"Night Owl":["#011627","#d6deeb","#c792ea","#ecc48d","#f78c6c","#637777","#82aaff","#addb67"],"VS Code Dark":["#1e1e1e","#d4d4d4","#569cd6","#ce9178","#b5cea8","#6a9955","#dcdcaa","#4ec9b0"],"Solarized Light":["#fdf6e3","#657b83","#859900","#2aa198","#d33682","#93a1a1","#268bd2","#b58900"]};
+const LANGS=[["html","HTML"],["css","CSS"],["javascript","JavaScript"],["typescript","TypeScript"],["jsx","JSX"],["tsx","TSX"],["python","Python"],["java","Java"],["c","C"],["cpp","C++"],["php","PHP"],["json","JSON"],["sql","SQL"],["bash","Bash"],["go","Go"],["rust","Rust"],["markdown","Markdown"]];
+const LM={html:"xml",jsx:"javascript",tsx:"typescript"};
+const FONTS=[["System mono","ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"],["Courier","'Courier New',monospace"],["Serif mono","Georgia,'Times New Roman',serif"]];
+const G=["linear-gradient(135deg,#0f172a,#1e3a8a)","linear-gradient(135deg,#7c3aed,#db2777)","linear-gradient(135deg,#06b6d4,#3b82f6)","linear-gradient(135deg,#f97316,#ec4899)","linear-gradient(135deg,#ff00c8,#00e5ff)","linear-gradient(135deg,#0ea5e9,#8b5cf6,#d946ef)","#f1f5f9","#0b0f19","#111827","#1e1b4b","#064e3b","#ffffff"];
+const PRE=[["Midnight Blue",{theme:"Tokyo Night",bg:G[0],pattern:"none",shadow:60}],["Purple Dream",{theme:"Dracula",bg:G[1],pattern:"none",shadow:60}],["Ocean Gradient",{theme:"Nord",bg:G[2],pattern:"none",shadow:50}],["Sunset",{theme:"Monokai",bg:G[3],pattern:"none",shadow:60}],["Minimal White",{theme:"GitHub Light",bg:G[6],pattern:"none",shadow:25}],["Cyberpunk",{theme:"Night Owl",bg:G[4],pattern:"grid",shadow:70}],["Dark Developer",{theme:"VS Code Dark",bg:G[7],pattern:"dots",shadow:40}],["Neon Glow",{theme:"Tokyo Night",bg:G[5],pattern:"none",shadow:90}]];
+const DEF={code:`// Welcome to CodeToImage\nfunction greet(name) {\n  const msg = \`Hello, \${name}!\`;\n  console.log(msg);\n  return msg.length;\n}\n\ngreet("world");`,lang:"javascript",auto:true,title:"main.js",theme:"Tokyo Night",bg:G[0],bgOp:100,pattern:"none",radius:12,pad:48,shadow:60,fs:14,lh:160,font:FONTS[0][1],width:640,controls:true,lines:true,mark:true,transparent:false};
+const SL=[["bgOp","Bg opacity",0,100,1],["radius","Radius",0,32,1],["pad","Padding",0,128,4],["shadow","Shadow",0,100,1],["fs","Font size",10,28,1],["lh","Line height %",120,220,5],["width","Window width",360,960,10]];
+const TG=[["controls","Window controls"],["lines","Line numbers"],["mark","Watermark"],["transparent","Transparent bg"]];
+const clone=o=>JSON.parse(JSON.stringify(o)),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{toast("Storage unavailable")}}};
+let S=clone(DEF),H=[],hi=-1,pid=null,tm,tt;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800)}
+
+// build controls
+$("#lang").innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join("");
+$("#ctl").innerHTML=`<h3>Theme</h3><select data-k="theme" style="width:100%">${Object.keys(T).map(t=>`<option>${t}</option>`).join("")}</select>
+<h3>Background</h3><div class="sw">${G.map((g,i)=>`<i data-g="${i}" style="background:${g};${g[0]=="#"&&g.length==7&&/f/i.test(g[1])?"border-color:#334":""}" title="Preset ${i+1}"></i>`).join("")}</div>
+<label class="f">Custom color <input type="color" id="cc" value="#1e3a8a"></label>
+<label class="f">Pattern <select data-k="pattern"><option value="none">None</option><option value="dots">Dots</option><option value="grid">Grid</option></select></label>
+<h3>Appearance</h3>${SL.map(s=>`<label class="f">${s[1]}<input type="range" data-k="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"><output></output></label>`).join("")}
+<label class="f">Font <select data-k="font">${FONTS.map(f=>`<option value="${f[1]}">${f[0]}</option>`).join("")}</select></label>
+${TG.map(t=>`<label class="f">${t[1]}<input type="checkbox" data-k="${t[0]}"></label>`).join("")}
+<h3>Export</h3><label class="f">Scale <select id="scale"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></label>
+<div class="row"><button data-x="png" class="pri">PNG</button><button data-x="jpg">JPG</button><button data-x="svg">SVG</button></div>
+<div class="row"><button id="copyi">Copy image to clipboard</button></div>`;
+
+function sync(){$$("[data-k]").forEach(e=>{const v=S[e.dataset.k];if(e.type=="checkbox")e.checked=!!v;else e.value=v});$("#code").value=S.code;$$("#ctl input[type=range]").forEach(r=>r.nextElementSibling.textContent=r.value)}
+function hl(){const l=LM[S.lang]||S.lang;try{return hljs.highlight(S.code,{language:l,ignoreIllegals:true}).value}catch{return esc(S.code)}}
+function render(){
+ const t=T[S.theme]||T["Tokyo Night"],f=$("#frame"),w=$("#win");
+ f.style.padding=S.pad+"px";f.style.width=(+S.width+S.pad*2)+"px";
+ $("#bgl").style.cssText=`background:${S.bg};opacity:${S.transparent?0:S.bgOp/100}`;
+ $("#pat").style.cssText=S.pattern=="dots"?"background-image:radial-gradient(rgba(255,255,255,.28) 1.2px,transparent 1.2px);background-size:16px 16px":S.pattern=="grid"?"background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:24px 24px":"";
+ ["bg","fg","kw","st","nu","cm","fn","ty"].forEach((n,i)=>w.style.setProperty("--"+n,t[i]));
+ w.style.cssText+=`;background:${t[0]};color:${t[1]};border-radius:${S.radius}px;box-shadow:0 ${S.shadow/2}px ${S.shadow}px rgba(0,0,0,${(S.shadow/100*.7).toFixed(2)});font-family:${S.font};font-size:${S.fs}px;line-height:${S.lh/100}`;
+ $("#bar").style.display=S.controls||S.title?"flex":"none";$("#bar").querySelectorAll("b").forEach(b=>b.style.display=S.controls?"":"none");
+ $("#gut").style.display=S.lines?"":"none";$("#gut").textContent=S.code.split("\n").map((_,i)=>i+1).join("\n");
+ $("#out").innerHTML=hl()+"\n";$("#mark").style.display=S.mark?"":"none";
+ fit();
+}
+function fit(){const s=$("#stage"),f=$("#frame"),z=Math.min(1,(s.clientWidth-26)/f.offsetWidth)||1;$("#wrap").style.transform=`scale(${z})`;$("#hold").style.width=f.offsetWidth*z+"px";$("#hold").style.height=f.offsetHeight*z+"px"}
+new ResizeObserver(fit).observe($("#stage"));
+
+// history
+function snap(){const j=JSON.stringify(S);if(H[hi]===j)return;H=H.slice(0,hi+1);H.push(j);hi=H.length-1;if(H.length>100){H.shift();hi--}}
+function go(d){const n=hi+d;if(n<0||n>=H.length)return;hi=n;S=JSON.parse(H[hi]);sync();render()}
+function full(){sync();render();snap()}
+const apply=o=>{Object.assign(S,o);full()};
+
+// inputs
+document.addEventListener("input",e=>{const el=e.target,k=el.dataset.k;if(!k)return;
+ S[k]=el.type=="checkbox"?el.checked:el.type=="range"?+el.value:el.value;
+ if(el.type=="range")el.nextElementSibling.textContent=el.value;
+ if(k=="code"&&S.auto)detect();
+ render();clearTimeout(tm);tm=setTimeout(snap,el.tagName=="TEXTAREA"?500:0)});
+function detect(){if(S.code.length<25)return;const r=hljs.highlightAuto(S.code,["javascript","typescript","python","java","c","cpp","php","json","sql","bash","go","rust","xml","css","markdown"]);if(!r.language)return;const l=r.language=="xml"?"html":r.language;if(l!=S.lang){S.lang=l;$("#lang").value=l}}
+$("#cc").oninput=e=>{S.bg=e.target.value;render();clearTimeout(tm);tm=setTimeout(snap,300)};
+$("#ctl").addEventListener("click",e=>{const g=e.target.dataset.g;if(g!=null)apply({bg:G[g]});const x=e.target.dataset.x;if(x)exp(x)});
+$("#code").addEventListener("keydown",e=>{const t=e.target;if(e.key=="Tab"){e.preventDefault();document.execCommand("insertText",false,"  ")}
+ else if(e.key=="Enter"){const s=t.value.lastIndexOf("\n",t.selectionStart-1)+1,ind=(t.value.slice(s,t.selectionStart).match(/^\s*/)||[""])[0];e.preventDefault();document.execCommand("insertText",false,"\n"+ind)}});
+$("#code").addEventListener("paste",()=>setTimeout(()=>{if(S.auto){S.code=$("#code").value;detect();sync();render()}},0));
+$("#code").addEventListener("dragover",e=>e.preventDefault());
+$("#code").addEventListener("drop",async e=>{e.preventDefault();const f=e.dataTransfer.files[0];const txt=f?await f.text():e.dataTransfer.getData("text");if(txt){S.code=txt;if(f)S.title=f.name;if(S.auto)detect();full()}});
+
+// actions
+$("#undo").onclick=()=>go(-1);$("#redo").onclick=()=>go(1);
+$("#copyc").onclick=async()=>{try{await navigator.clipboard.writeText(S.code);toast("Code copied")}catch{$("#code").select();toast("Select and copy manually")}};
+$("#clear").onclick=()=>{S.code="";full();$("#code").focus()};
+$("#reset").onclick=()=>{apply({...clone(DEF),code:S.code,lang:S.lang,title:S.title});toast("Style reset")};
+$("#dlp").onclick=()=>exp("png");
+$("#rand").onclick=()=>{const k=Object.keys(T);apply({theme:k[Math.random()*k.length|0],bg:G[Math.random()*G.length|0]})};
+$("#fs").onclick=()=>{const s=$("#stage");document.fullscreenElement?document.exitFullscreen():s.requestFullscreen?s.requestFullscreen().catch(()=>toast("Fullscreen blocked here")):toast("Fullscreen not supported")};
+document.addEventListener("fullscreenchange",()=>setTimeout(fit,50));
+$("#fav").onclick=()=>{const{code,lang,title,...st}=S,F=LS.get("cti-favs",[]);F.unshift({id:Date.now(),st});LS.set("cti-favs",F.slice(0,24));toast("Style saved in Templates")};
+
+// export
+async function exp(fmt,clip){
+ const f=$("#frame"),o={pixelRatio:+$("#scale").value,cacheBust:true,width:f.offsetWidth,height:f.offsetHeight};
+ if(fmt=="jpg")o.backgroundColor="#0b1020",o.quality=.95;
+ try{
+  if(clip){const b=await htmlToImage.toBlob(f,o);await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);toast("Image copied");return}
+  const url=fmt=="png"?await htmlToImage.toPng(f,o):fmt=="jpg"?await htmlToImage.toJpeg(f,o):await htmlToImage.toSvg(f,o);
+  const name=`codetoimage.${fmt}`,dl=window.claude?await claude.use("downloads"):null;
+  if(dl){let data;
+   if(fmt=="svg")data=decodeURIComponent(url.slice(url.indexOf(",")+1));
+   else{const bin=atob(url.split(",")[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);data=u}
+   await dl.save({filename:name,data});toast(fmt.toUpperCase()+" saved");
+  }else{const a=document.createElement("a");a.download=name;a.href=url;document.body.appendChild(a);a.click();a.remove();toast(fmt.toUpperCase()+" downloaded")}
+ }catch(err){console.error(err);if(err&&err.code=="declined"){toast("Download cancelled");return}toast(clip?"Clipboard copy not allowed here":"Export failed: "+(err.message||"see console"))}
+}
+$("#copyi").onclick=()=>exp("png",true);
+
+// projects
+function saveProj(){const P=LS.get("cti-proj",[]),i=P.findIndex(p=>p.id==pid);if(i>=0)P[i]={...P[i],t:Date.now(),s:clone(S)};else{pid=Date.now();P.unshift({id:pid,name:S.title||"Untitled",t:Date.now(),s:clone(S)})}LS.set("cti-proj",P);toast("Project saved")}
+$("#save").onclick=saveProj;
+function renderProj(){const P=LS.get("cti-proj",[]);$("#plist").innerHTML=P.length?P.map(p=>`<div class="card"><input type="text" class="pn" data-id="${p.id}" value="${esc(p.name)}" aria-label="Project name"><small style="color:var(--mu)">${new Date(p.t).toLocaleString()} · ${esc(p.s.lang)}</small><div class="row" style="margin:0"><button data-a="open" data-id="${p.id}" class="pri">Open</button><button data-a="dup" data-id="${p.id}">Duplicate</button><button data-a="del" data-id="${p.id}">Delete</button></div></div>`).join(""):`<div class="page">No saved projects yet. Press Save project in the editor.</div>`}
+$("#plist").addEventListener("click",e=>{const a=e.target.dataset.a,id=+e.target.dataset.id;if(!a)return;let P=LS.get("cti-proj",[]);const p=P.find(x=>x.id==id);
+ if(a=="open"){S=clone(p.s);pid=id;H=[];hi=-1;full();view("editor")}
+ if(a=="dup"){P.unshift({...clone(p),id:Date.now(),name:p.name+" copy",t:Date.now()});LS.set("cti-proj",P);renderProj()}
+ if(a=="del"){P=P.filter(x=>x.id!=id);if(pid==id)pid=null;LS.set("cti-proj",P);renderProj();toast("Project deleted")}});
+$("#plist").addEventListener("change",e=>{if(!e.target.classList.contains("pn"))return;const P=LS.get("cti-proj",[]),p=P.find(x=>x.id==e.target.dataset.id);if(p){p.name=e.target.value||"Untitled";LS.set("cti-proj",P);toast("Renamed")}});
+
+// templates
+function pv(st,i,fav){const t=T[st.theme];return `<div class="card"><button class="pv" style="background:${st.bg}" data-p="${i}" data-f="${fav?1:0}" aria-label="Apply ${fav?"saved style":PRE[i][0]}"><span style="background:${t[0]};color:${t[2]};padding:6px 14px;border-radius:10px">Aa</span></button><div class="row" style="margin:0;align-items:center"><span>${fav?st.theme:PRE[i][0]}</span>${fav?`<button data-d="${i}" style="flex:0 0 auto">Delete</button>`:""}</div></div>`}
+function renderTpl(){$("#tlist").innerHTML=PRE.map((p,i)=>pv(p[1],i,0)).join("");const F=LS.get("cti-favs",[]);$("#flist").innerHTML=F.length?F.map((f,i)=>pv(f.st,i,1)).join(""):`<div class="page">No saved styles yet. Press Save style in the editor.</div>`}
+$("#v-templates").addEventListener("click",e=>{const b=e.target.closest("[data-p]"),d=e.target.dataset.d;
+ if(b){const i=+b.dataset.p;apply(b.dataset.f=="1"?clone(LS.get("cti-favs",[])[i].st):clone(PRE[i][1]));view("editor")}
+ if(d!=null){const F=LS.get("cti-favs",[]);F.splice(+d,1);LS.set("cti-favs",F);renderTpl()}});
+
+// views + shortcuts
+function view(v){$$("section").forEach(s=>s.hidden=s.id!="v-"+v);$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));if(v=="projects")renderProj();if(v=="templates")renderTpl();if(v=="editor")requestAnimationFrame(fit)}
+$("#nav").onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};
+document.addEventListener("keydown",e=>{const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(m&&k=="s"){e.preventDefault();saveProj()}
+ else if(m&&e.shiftKey&&k=="e"){e.preventDefault();exp("png")}
+ else if(m&&e.shiftKey&&k=="c"){e.preventDefault();exp("png",true)}
+ else if(m&&e.altKey&&k=="z"){e.preventDefault();go(-1)}
+ else if(m&&e.altKey&&k=="y"){e.preventDefault();go(1)}});
+
+sync();render();snap();
+</script>
+</body>
+</html>
